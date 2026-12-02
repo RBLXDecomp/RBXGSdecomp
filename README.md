@@ -14,5 +14,5 @@ You can create the [objdiff](https://github.com/encounter/objdiff) project by ex
 * FMOD Ex 4.08.08
 
 # Progress
-- [ ] Unchecked task
-- [x] Checked task
+- [ ] Renders
+- [ ] Gameservers
