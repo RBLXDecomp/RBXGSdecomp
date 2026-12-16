@@ -30,7 +30,7 @@ namespace RBX
 		void doKill();
 		void doBlast(const G3D::Array<Primitive*>& primitives);
 		void signalBlast(const G3D::Array<Primitive*>& primitives);
-		virtual void onEvent(const RunService*, Stepped);
+		virtual void onEvent(const RunService* source, Stepped event);
 		virtual bool askSetParent(const Instance* instance) const;
 		virtual void onServiceProvider(const ServiceProvider* oldProvider, const ServiceProvider* newProvider);
 

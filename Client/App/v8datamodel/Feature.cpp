@@ -55,15 +55,12 @@ namespace RBX
 	{
 	}
 
-	// TODO: 98.92% match
 	bool Feature::getRenderCoord(G3D::CoordinateFrame& c) const
 	{
-		PartInstance* part = dynamic_cast<PartInstance*>(getParent());
+		const PartInstance* part = queryTypedParent<PartInstance>();
 
 		if (part)
 		{
-			// for some reason local is being taken as operator*'s LHS
-			// and not part->getCoordinateFrame()
 			G3D::CoordinateFrame local = computeLocalCoordinateFrame();
 			c = part->getCoordinateFrame()*local;
 
@@ -223,7 +220,7 @@ namespace RBX
 
 	void VelocityMotor::setPart(int i, Feature* feature)
 	{
-		PartInstance* part = feature->queryTypedParent<PartInstance>();
+		PartInstance* part = feature ? dynamic_cast<PartInstance*>(feature->getParent()) : NULL;
 		Primitive* prim = part ? part->getPrimitive() : NULL;
 
 		G3D::CoordinateFrame c = feature ? feature->computeLocalCoordinateFrame() : G3D::CoordinateFrame();

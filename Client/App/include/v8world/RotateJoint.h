@@ -20,7 +20,6 @@ namespace RBX
 		float getTorqueArmLength();
 		float getChannelValue(int uiStepId);
 	public:
-		//void RotateJoint(const RotateJoint&);
 		RotateJoint(Primitive* axlePrim, Primitive* holePrim, const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1);
 		RotateJoint();
 		virtual ~RotateJoint();
@@ -41,7 +40,6 @@ namespace RBX
 		{
 			return Matrix3ToNormalId(getJointCoord(1).rotation);
 		}
-		//RotateJoint& operator=(const RBX::RotateJoint&);
 	  
 	private:
 		static RotateJoint* surfaceTypeToJoint(SurfaceType surfaceType, Primitive* axlePrim, Primitive* holePrim, const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1);
@@ -62,7 +60,6 @@ namespace RBX
 		}
 		virtual void stepUi(int uiStepId);
 	public:
-		//RotateVJoint(const RotateVJoint&);
 		RotateVJoint(Primitive* axlePrim, Primitive* holePrim, const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1)
 			: RotateJoint(axlePrim, holePrim, c0, c1)
 		{
@@ -71,9 +68,6 @@ namespace RBX
 			: RotateJoint()
 		{
 		}
-		virtual ~RotateVJoint() {}
-	public:
-		//RotateVJoint& operator=(const RotateVJoint&);
 	};
 
 	class RotatePJoint : public RotateJoint
@@ -89,7 +83,6 @@ namespace RBX
 		}
 		virtual void stepUi(int uiStepId);
 	public:
-		//RotatePJoint(const RotatePJoint&);
 		RotatePJoint(Primitive* axlePrim, Primitive* holePrim, const G3D::CoordinateFrame& c0, const G3D::CoordinateFrame& c1)
 			: RotateJoint(axlePrim, holePrim, c0, c1)
 		{
@@ -98,8 +91,5 @@ namespace RBX
 			: RotateJoint()
 		{
 		}
-		virtual ~RotatePJoint() {}
-	public:
-		//RotatePJoint& operator=(const RotatePJoint&);
 	};
 }
