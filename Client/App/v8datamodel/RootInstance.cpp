@@ -70,17 +70,19 @@ namespace RBX
 		ModelInstance* character = Network::Players::findLocalCharacter(this);
 		if (character)
 		{
-			G3D::Vector3 cameraLook = getCamera()->getCameraCoordinateFrame().lookVector();
+			G3D::Vector3 cameraLook = getGCamera().getCoordinateFrame().lookVector();
+			cameraLook.y = 0.0f;
 			cameraLook.unitize();
 
 			G3D::Vector3 halfSize = extents.size() * 0.5f;
+			halfSize.y = 0.0f;
 
 			std::vector<boost::weak_ptr<PartInstance>> partArray;
 			PartInstance::findParts(character, partArray);
 
 			Extents modelExtents = DragUtilities::computeExtents(partArray);
 
-			G3D::Vector3 insertPoint = modelExtents.center() + (cameraLook * 7.0f) + (halfSize * cameraLook) * G3D::Vector3(1,0,1);
+			G3D::Vector3 insertPoint = modelExtents.bottomCenter() + (cameraLook * 7.0f) + (halfSize * cameraLook);
 			insertPoint = Dragger::toGrid(insertPoint);
 
 			return insertPoint;
@@ -304,8 +306,15 @@ namespace RBX
 
 		if (!remaining.empty())
 		{
-			if (requestedParent && !this->contains(requestedParent))
-				std::for_each(remaining.begin(), remaining.end(), boost::bind(&Instance::setParent, _1, requestedParent));
+			if (requestedParent)
+			{
+				if (!this->contains(requestedParent))
+					std::for_each(remaining.begin(), remaining.end(), boost::bind(&Instance::setParent, _1, requestedParent));
+			}
+			else
+			{
+				requestedParent = this;
+			}
 
 			switch (insertMode)
 			{

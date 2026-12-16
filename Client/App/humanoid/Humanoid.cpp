@@ -6,7 +6,9 @@
 #include "v8datamodel/JointInstance.h"
 #include "v8datamodel/ModelInstance.h"
 #include "v8datamodel/Workspace.h"
+#include "v8datamodel/Teams.h"
 #include "v8world/World.h"
+#include "util/Color.h"
 #include "Network/Players.h"
 #include "AppDraw/DrawAdorn.h"
 
@@ -779,5 +781,47 @@ namespace RBX
 		rightHip->setParent(torso);
 		leftHip->setParent(torso);
 		neck->setParent(torso);
+	}
+
+	void Humanoid::renderMultiplayer(Adorn* adorn, const G3D::GCamera& camera)
+	{
+		if (getHead())
+		{
+			G3D::Vector3 aboveHead = head->getCoordinateFrame().translation;
+			aboveHead.y += 1.5f;
+
+			G3D::Vector3 screenLoc = camera.project(aboveHead, adorn->getViewport());
+
+			float distance = (camera.getCoordinateFrame().translation - aboveHead).magnitude();
+			if (distance < 100.0f)
+			{
+				int fontSize = 8;
+				if (distance < 20.0f)
+				{
+					fontSize = 12;
+				}
+				else if (distance < 50.0f)
+				{
+					fontSize = 10;
+				}
+
+				Teams* teams = ServiceProvider::find<Teams>(this);
+				G3D::Color3 nameTagColor = teams ? teams->getTeamColorForHumanoid(this) : G3D::Color3::white();
+
+				adorn->drawFont2D(getParent()->getName(), screenLoc.xy(), fontSize, nameTagColor, G3D::Color3::black(), Adorn::XALIGN_CENTER, Adorn::YALIGN_BOTTOM, Adorn::PROPORTIONAL_SPACING);
+
+				const float width = fontSize * 4;
+				const float height = fontSize / 2;
+
+				G3D::Vector2 topLeft(screenLoc.x - width * 0.5f, screenLoc.y);
+				G3D::Vector2 bottomRight = topLeft + G3D::Vector2(width, height);
+
+				Rect greenRect(topLeft, G3D::Vector2(topLeft.x + width * relativeHealth(), bottomRight.y));
+				Rect redRect(G3D::Vector2(greenRect.high.x, topLeft.y), bottomRight);
+
+				adorn->rect2d(greenRect.toRect2D(), Color::lightGreen());
+				adorn->rect2d(redRect.toRect2D(), G3D::Color3::red());
+			}
+		}
 	}
 }

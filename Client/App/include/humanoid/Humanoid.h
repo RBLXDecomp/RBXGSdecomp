@@ -214,7 +214,7 @@ namespace RBX
 
 		virtual void render2d(Adorn* adorn);
 		virtual void render3dAdorn(Adorn* adorn);
-		void renderMultiplayer(Adorn*, const G3D::GCamera&);
+		void renderMultiplayer(Adorn* adorn, const G3D::GCamera& camera);
 
 		virtual bool isControllable() const
 		{

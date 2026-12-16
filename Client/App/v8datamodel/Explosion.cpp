@@ -126,4 +126,31 @@ namespace RBX
 		G3D::Sphere sphere(G3D::Vector3::zero(), radius);
 		adorn->explosion(sphere, G3D::Color3::red(), G3D::Color4::clear());
 	}
+
+	// 95% match
+	// code in RBXGS ignores some member assignments when destroying the primitives array (this can be reproduced although under different conditions)
+	// could this be the result of a cumulative update?
+	void Explosion::onEvent(const RunService* source, Stepped event)
+	{
+		age += event.step;
+
+		if (age > 0.1f)
+		{
+			if (blastRadius > 0.0f)
+			{
+				G3D::Array<Primitive*> primitives;
+
+				World* world = Workspace::getMyWorldFast(this);
+				RBXASSERT(world);
+
+				Extents blastExtents = Extents::fromCenterRadius(position, blastRadius);
+				world->getContactManager().getPrimitivesTouchingExtents(blastExtents, NULL, primitives);
+
+				signalBlast(primitives);
+				doBlast(primitives);
+			}
+
+			this->setParent(NULL);
+		}
+	}
 }
