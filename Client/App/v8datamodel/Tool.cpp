@@ -47,15 +47,13 @@ namespace RBX
 		RBXASSERT(!torsoChildRemoved.connected());
 	}
 
-	//99.46% match
-	//different register allocation
 	void Tool::readProperty(const XmlElement* propertyElement, IReferenceBinder& binder)
 	{
 		const Name* name = NULL;
 
 		if (propertyElement->findAttributeValue(name_name, name))
 		{
-			if (name->toString() == "BackendToolState" || name->toString() == "ActivationState")
+			if (name->name == "BackendToolState" || name->name == "ActivationState")
 				return;
 		}
 

@@ -813,6 +813,51 @@ namespace RBX
 			}
 		}
 
+		void Replicator::onDescendentAdded(boost::shared_ptr<Instance> descendent)
+		{
+			Profiling::Mark mark(*profileReplication, false);
+			Profiling::Mark mark2(*profileDataListening, false);
+
+			RBXASSERT(descendent.get() != removingInstance);
+
+			if (!wantReplicate(descendent.get()))
+				return;
+
+			connectPropertyChanged(descendent);
+
+			if (removeFromPendingDeleteInstances(descendent.get()))
+			{
+				pendingItems.push_back(boost::shared_ptr<Item>(new ChangePropertyItem(*this, descendent, Instance::propParent)));
+				return;
+			}
+
+			bool associatedWithThis = false;
+			
+			{
+				Replicator** associatedReplicator;
+				if (descendent->association().find<Replicator*>(associatedReplicator))
+				{
+					associatedWithThis = *associatedReplicator == this;
+				}
+			}
+
+			if (!associatedWithThis)
+			{
+				if (!deserializeProperty || deserializeProperty->getInstance() != descendent.get())
+				{
+					Player* targetPlayer = findTargetPlayer();
+					if (targetPlayer && targetPlayer->getCharacter() && descendent->isDescendentOf(targetPlayer->getCharacter()))
+					{
+						pendingItems.push_front(boost::shared_ptr<Item>(new NewInstanceItem(*this, descendent)));
+					}
+					else
+					{
+						pendingItems.push_back(boost::shared_ptr<Item>(new NewInstanceItem(*this, descendent)));
+					}
+				}
+			}
+		}
+
 		void Replicator::onDescendentRemoving(boost::shared_ptr<Instance> descendent)
 		{
 			Profiling::Mark mark(*profileReplication, false);
@@ -1074,41 +1119,40 @@ namespace RBX
 		void Replicator::DeleteInstanceItem::write(RakNet::BitStream& bitStream)
 		{
 			size_t erased = replicator.pendingDeleteInstances.erase(instance.get());
+			if (erased == 0)
+				return;
 
-			if (erased != 0)
+			if (!instance.get())
 			{
-				if (!instance.get())
-				{
-					StandardOut::singleton()->print(MESSAGE_ERROR, "Replication: %s << ~NULL", replicator.remotePlayerId.ToString(true));
-					return;
-				}
-				
-				try 
-				{
-					writeItemType(bitStream, ItemTypeDelete);
-					replicator.serializeId(bitStream, instance.get());
+				StandardOut::singleton()->print(MESSAGE_ERROR, "Replication: %s << ~NULL", replicator.remotePlayerId.ToString(true));
+				return;
+			}
+			
+			try 
+			{
+				writeItemType(bitStream, ItemTypeDelete);
+				replicator.serializeId(bitStream, instance.get());
 
-					if (NetworkSettings::singleton().printInstances)
-					{
-						StandardOut::singleton()->print(
-							MESSAGE_INFO,
-							"Replication: %s << ~%s:%s",
-							replicator.remotePlayerId.ToString(true),
-							instance->getClassName().c_str(),
-							instance->getGuid().readableString(4).c_str()
-						);
-					}
-				}
-				catch (std::runtime_error& e)
+				if (NetworkSettings::singleton().printInstances)
 				{
 					StandardOut::singleton()->print(
-						MESSAGE_ERROR,
-						"Replication: %s << ~%s, %s",
+						MESSAGE_INFO,
+						"Replication: %s << ~%s:%s",
 						replicator.remotePlayerId.ToString(true),
 						instance->getClassName().c_str(),
-						e.what()
+						instance->getGuid().readableString(4).c_str()
 					);
 				}
+			}
+			catch (std::runtime_error& e)
+			{
+				StandardOut::singleton()->print(
+					MESSAGE_ERROR,
+					"Replication: %s << ~%s, %s",
+					replicator.remotePlayerId.ToString(true),
+					instance->getClassName().c_str(),
+					e.what()
+				);
 			}
 		}
 
