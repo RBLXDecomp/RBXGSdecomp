@@ -274,7 +274,7 @@ namespace RBX
 			void closeConnection();
 		protected:
 			virtual void onServiceProvider(const ServiceProvider* oldProvider, const ServiceProvider* newProvider);
-			void onDescendentAdded(boost::shared_ptr<Instance>);
+			void onDescendentAdded(boost::shared_ptr<Instance> descendent);
 			void onDescendentRemoving(boost::shared_ptr<Instance> descendent);
 			void onPropertyChanged(boost::shared_ptr<Instance> instance, const Reflection::PropertyDescriptor* descriptor);
 			const Instance* getDefault(const Name& className);

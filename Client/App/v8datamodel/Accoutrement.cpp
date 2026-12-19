@@ -32,15 +32,13 @@ namespace RBX
 		RBXASSERT(!characterChildRemoved.connected());
 	}
 
-	//99.29% match
-	//see Tool::readProperty
 	void Accoutrement::readProperty(const XmlElement* propertyElement, IReferenceBinder& binder)
 	{
 		const Name* name = NULL;
 
 		if (propertyElement->findAttributeValue(name_name, name))
 		{
-			if (name->toString() == "BackendAccoutrementState")
+			if (name->name == "BackendAccoutrementState")
 				return;
 		}
 

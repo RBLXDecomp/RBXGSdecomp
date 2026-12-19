@@ -39,6 +39,10 @@ namespace RBX
 
 	const char* const sShirt = "Shirt";
 
+	Reflection::BoundProp<BrickColor, 1> Shirt::prop_leftSleeveColor("LeftSleeveColor", "Appearance", &Shirt::leftSleeveColor, &Shirt::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> Shirt::prop_rightSleeveColor("RightSleeveColor", "Appearance", &Shirt::rightSleeveColor, &Shirt::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> Shirt::prop_torsoColor("TorsoColor", "Appearance", &Shirt::torsoColor, &Shirt::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+
 	Shirt::Shirt()
 		: leftSleeveColor(BrickColor::lego_23),
 		  rightSleeveColor(BrickColor::lego_23),
@@ -65,6 +69,8 @@ namespace RBX
 	}
 
 	const char* const sSkin = "Skin";
+
+	Reflection::BoundProp<BrickColor, 1> Skin::prop_skinColor("SkinColor", "Appearance", &Skin::skinColor, &Skin::dataChanged, Reflection::PropertyDescriptor::STANDARD);
 
 	Skin::Skin()
 		: skinColor(BrickColor::lego_226)
@@ -105,6 +111,13 @@ namespace RBX
 	}
 
 	const char* const sBodyColors = "BodyColors";
+
+	Reflection::BoundProp<BrickColor, 1> BodyColors::prop_HeadColor("HeadColor", "Appearance", &BodyColors::headColor, &BodyColors::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> BodyColors::prop_LeftArmColor("LeftArmColor", "Appearance", &BodyColors::leftArmColor, &BodyColors::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> BodyColors::prop_RightArmColor("RightArmColor", "Appearance", &BodyColors::rightArmColor, &BodyColors::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> BodyColors::prop_TorsoColor("TorsoColor", "Appearance", &BodyColors::torsoColor, &BodyColors::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> BodyColors::prop_LeftLegColor("LeftLegColor", "Appearance", &BodyColors::leftLegColor, &BodyColors::dataChanged, Reflection::PropertyDescriptor::STANDARD);
+	Reflection::BoundProp<BrickColor, 1> BodyColors::prop_RightLegColor("RightLegColor", "Appearance", &BodyColors::rightLegColor, &BodyColors::dataChanged, Reflection::PropertyDescriptor::STANDARD);
 
 	BodyColors::BodyColors()
 		: headColor(BrickColor::lego_226),
