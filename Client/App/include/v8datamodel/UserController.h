@@ -130,7 +130,7 @@ namespace RBX
 			return PLAYER_CONTROLLER;
 		}
 
-		virtual void onEvent(const RunService*, Heartbeat);
+		virtual void onEvent(const RunService* source, Heartbeat event);
 	public:
 		PlayerController(ControllerService* _controllerService, const PVInstance* _controlledInstance);
 	};
