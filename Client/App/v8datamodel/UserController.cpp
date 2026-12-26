@@ -1,7 +1,8 @@
 #include "v8datamodel/PVInstance.h"
 #include "v8datamodel/UserController.h"
+#include "humanoid/Humanoid.h"
 #include "util/Math.h"
-#include <G3D/Vector3.h>
+#include "Network/Players.h"
 
 namespace RBX
 {
@@ -356,5 +357,118 @@ namespace RBX
 	{
 		RBXASSERT(!controllerService.expired());
 		return controllerService.expired() ? NULL : controllerService.lock()->getHardwareDevice();
+	}
+
+	void PlayerController::onEvent(const RunService* source, Heartbeat event)
+	{
+		const UserInputBase* device = getHardwareDevice();
+		Humanoid* localHumanoid = NULL;
+
+		const PVInstance* pvLock = controlledInstance.lock().get();
+		ModelInstance* localCharacter = Network::Players::findLocalCharacter(pvLock);
+
+		if (pvLock == localCharacter)
+			localHumanoid = Humanoid::modelIsCharacter(localCharacter);
+
+		Workspace* workspace = ServiceProvider::find<Workspace>(localCharacter);
+
+		if (!device)
+			return;
+
+		if (!localHumanoid)
+			return;
+
+		if (!workspace)
+			return;
+
+		Camera* camera = workspace->getCamera();
+		RBXASSERT(camera);
+
+		bool F = device->keyDown(SDLK_UP);
+		bool B = device->keyDown(SDLK_DOWN);
+		bool L = device->keyDown(SDLK_LEFT);
+		bool R = device->keyDown(SDLK_RIGHT);
+
+		bool Ffp = device->keyDown(SDLK_w);
+		bool Bfp = device->keyDown(SDLK_s);
+		bool Rfp = device->keyDown(SDLK_d);
+		bool Lfp = device->keyDown(SDLK_a);
+
+		bool Space = device->keyDown(SDLK_SPACE);
+
+		if (F || B || L || R)
+		{
+			if (L || R)
+			{
+				float leftRight;
+
+				if (L)
+					leftRight = 0.06f;
+				else if (R)
+					leftRight = -0.06f;
+
+				camera->panRadians(leftRight * event.step * 30.0f);
+				stepsRotating++;
+			}
+			else
+			{
+				stepsRotating = 0;
+			}
+
+			float backForward;
+
+			if (F)
+				backForward = 1.0f;
+			else if (B)
+				backForward = -1.0f;
+			else
+				backForward = 0.0f;
+
+			G3D::Vector3 look = camera->getCameraCoordinateFrame().lookVector();
+			look.y = 0.0f;
+			look.unitize();
+
+			localHumanoid->setWalkDirection(backForward * G3D::Vector3(look.x, 0.0f, look.z));
+		}
+		else if (Ffp || Bfp || Lfp || Rfp)
+		{
+			float backForward;
+
+			if (Ffp)
+				backForward = 1.0f;
+			else if (Bfp)
+				backForward = -1.0f;
+			else
+				backForward = 0.0f;
+
+			float moveForward;
+
+			if (Lfp)
+				moveForward = 1.0f;
+			else if (Rfp)
+				moveForward = -1.0f;
+			else
+				moveForward = 0.0f;
+
+			G3D::Vector3 look = camera->getCameraCoordinateFrame().lookVector();
+			look.y = 0.0f;
+			look.unitize();
+
+			G3D::Vector3 move = 
+				moveForward * G3D::Vector3(look.z, 0.0f, -look.x) + 
+				backForward * G3D::Vector3(look.x, 0.0f,  look.z);
+
+			if (move.squaredMagnitude() > 1.0f)
+				move.unitize();
+
+			localHumanoid->setWalkDirection(move);
+		}
+		else
+		{
+			localHumanoid->setWalkDirection(G3D::Vector3::zero());
+		}
+
+		if (Space)
+			localHumanoid->setJump(true);
 	}
 }
